@@ -6,6 +6,8 @@ for people who can't use a mouse or keyboard.
 A webcam tracks your face with MediaPipe FaceMesh. Moving your head moves the cursor, winking clicks, and you type
 by speaking. No hands needed.
 
+**Demo video:** https://youtu.be/EJRQHUe3zcQ
+
 ## How it works
 - **Head movement → cursor:** an eye landmark is tracked frame to frame, and its displacement (scaled and clamped to the screen) moves the mouse with PyAutoGUI (`prototypes/prjct-vsn/part1.py`)
 - **Wink → click:** the left eye's openness is measured each frame. A short wink (0.2–0.5 s) is a click, and holding the eye closed longer presses and holds the button so you can drag (`part1.py`)
