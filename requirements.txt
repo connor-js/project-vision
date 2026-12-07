@@ -1,0 +1,11 @@
+pygame
+openai>=1.0
+python-dotenv
+# eye-tracking / voice prototypes (prototypes/)
+opencv-python
+mediapipe
+pyautogui
+SpeechRecognition
+pyaudio
+pyttsx3
+numpy
