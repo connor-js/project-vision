@@ -1,44 +1,49 @@
 # Project VISION
 
-A **hands-free survival game**, built as a team at a weekend hackathon (September 28–29, 2024).
+**Control a computer with just your face and voice.** Built as a team at a weekend hackathon (September 28–29, 2024),
+for people who can't use a mouse or keyboard.
 
-An AI storyteller (GPT-4o-mini) puts you in a fantasy survival scenario. To survive, you **draw a tool** on a
-canvas. A vision model works out what you drew, and the storyteller decides whether that tool gets you through
-the scenario. Each level gets harder; five successes wins the game.
+A webcam tracks your face with MediaPipe FaceMesh. Moving your head moves the cursor, winking clicks, and you type
+by speaking. No hands needed.
 
-The prototypes explore playing with **no mouse at all**: a webcam tracks your face with MediaPipe to move the
-cursor, double blinks toggle the pen, and speech recognition handles voice input. The goal was a game people
-with limited hand mobility can play.
+## How it works
+- **Head movement → cursor:** an eye landmark is tracked frame to frame, and its displacement (scaled and clamped to the screen) moves the mouse with PyAutoGUI (`prototypes/prjct-vsn/part1.py`)
+- **Wink → click:** the left eye's openness is measured each frame. A short wink (0.2–0.5 s) is a click, and holding the eye closed longer presses and holds the button so you can drag (`part1.py`)
+- **Speech → text:** Google Speech Recognition transcribes what you say and types it into whatever window has focus. "delete", "period" and "enter" work as voice commands (`prototypes/prjct-vsn/part2.py`)
 
-## Features
-- **AI game master:** GPT-4o-mini generates progressively harder scenarios and judges the tool you chose (`gptTest.py`)
-- **Drawing recognition:** your canvas is sent to GPT-4o-mini vision, which names the object in one word (`ImageInterpreter.py`)
-- **Pygame UI:** main menu, scenario screen with auto-fitting wrapped text, timed 60-second drawing canvas (`main.py`, `scenario.py`, `drawing_canvas.py`)
-- **Eye-tracking cursor (prototype):** MediaPipe FaceMesh landmarks → smoothed cursor movement; eye-aspect-ratio blink detection for clicks (`prototypes/prjct-vsn/part1.py`)
-- **Voice input (prototype):** speech-to-text with Google Speech Recognition, text-to-speech with pyttsx3 (`prototypes/prjct-vsn/part2.py`)
+## Demo game
+To show the controls working, we built a small hands-free game in Pygame. An AI storyteller (GPT-4o-mini) puts
+you in a survival scenario, you **draw a tool** with your head and eyes, a vision model names what you drew, and the
+storyteller decides whether it saves you. Five successes wins (`main.py`, `scenario.py`, `drawing_canvas.py`,
+`ImageInterpreter.py`, `gptTest.py`).
 
 ## Setup
 ```bash
 pip install -r requirements.txt
+```
+Hands-free control needs a webcam. On macOS, also grant camera and accessibility permissions.
+```bash
+python prototypes/prjct-vsn/part1.py   # head-tracking cursor + wink clicks
+python prototypes/prjct-vsn/part2.py   # speech-to-text typing
+```
+Demo game:
+```bash
 echo "OPENAI_API_KEY=sk-..." > .env
 python main.py
-```
-The eye-tracking prototype needs a webcam (and on macOS, camera and accessibility permissions):
-```bash
-python prototypes/prjct-vsn/part1.py
 ```
 
 ## Project layout
 ```
-main.py                 menu + game entry point
+prototypes/prjct-vsn/   hands-free control: part1.py (cursor + wink clicks), part2.py (voice typing), test*.py iterations
+prototypes/             other hackathon experiments
+main.py                 demo game: menu + entry point
 scenario.py             scenario screen (story text, play/draw flow)
-drawing_canvas.py       timed drawing canvas, saves the drawing for recognition
+drawing_canvas.py       timed drawing canvas
 ImageInterpreter.py     drawing → one-word object name (GPT-4o-mini vision)
 gptTest.py              storyteller / judge loop
 button.py, utility_functions.py
 assets/                 images and fonts
-prototypes/             hackathon experiments: eye tracking, blink clicks, voice, early scenario screens
 ```
 
 ## Tech
-Python · Pygame · OpenAI API (GPT-4o-mini, vision) · MediaPipe · OpenCV · PyAutoGUI · SpeechRecognition · pyttsx3
+Python · MediaPipe · OpenCV · PyAutoGUI · SpeechRecognition · pyttsx3 · Pygame · OpenAI API
